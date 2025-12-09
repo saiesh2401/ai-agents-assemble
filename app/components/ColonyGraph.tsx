@@ -21,20 +21,29 @@ export default function ColonyGraph({ world, selectedAgentId, onSelectAgent }: P
     const positions = useMemo(() => {
         const map: Record<string, { x: number; y: number }> = {};
         const count = agents.length;
-        const radius = 300;
         const centerX = 400;
         const centerY = 300;
+        const spreadX = 350; // Horizontal spread
+        const spreadY = 250; // Vertical spread
 
         agents.forEach((agent, i) => {
-            // Deterministic pseudo-random based on ID hash or just index
-            const angle = (i / count) * 2 * Math.PI;
+            // Create a seeded random based on agent ID for consistency
+            const seed = agent.id.split('_')[1] ? parseInt(agent.id.split('_')[1]) : i;
+            const random1 = Math.sin(seed * 12.9898) * 43758.5453;
+            const random2 = Math.cos(seed * 78.233) * 43758.5453;
+
+            // Use random values between -1 and 1
+            const rx = (random1 - Math.floor(random1)) * 2 - 1;
+            const ry = (random2 - Math.floor(random2)) * 2 - 1;
+
+            // Scatter agents across the area with some clustering
             map[agent.id] = {
-                x: centerX + radius * Math.cos(angle) + (Math.random() * 50 - 25),
-                y: centerY + radius * Math.sin(angle) + (Math.random() * 50 - 25)
+                x: centerX + rx * spreadX,
+                y: centerY + ry * spreadY
             };
         });
         return map;
-    }, [agents.length]);
+    }, [agents]);
 
     // Helper to get color by trait
     const getAgentColor = (agent: AgentState) => {
